@@ -8,7 +8,7 @@
 //   - the slot is new: past every existing palette file.
 // If the controller's files cannot be listed or read, nothing is written.
 
-import { fromWledPaletteFile, toHex, toWledPaletteFile, type Palette } from '@roofline/shared';
+import { fromWledPaletteFile, maxCustomPalettes, toHex, toWledPaletteFile, type Palette } from '@roofline/shared';
 import type { Db } from './db.ts';
 import type { Logger } from './log.ts';
 import type { WledClient } from './wled-client.ts';
@@ -24,7 +24,7 @@ const normalise = (stops: Palette['stops']) => JSON.stringify(toWledPaletteFile(
 export function releaseSlot(_db: Db, _slot: number | null) {}
 
 /** Returns true if anything changed. */
-export async function syncPalettes(db: Db, client: WledClient, log: Logger, _version: string | null): Promise<boolean> {
+export async function syncPalettes(db: Db, client: WledClient, log: Logger, version: string | null): Promise<boolean> {
   if (!client.online) return false;
   let files: Array<{ name: string }>;
   try {
@@ -107,7 +107,7 @@ export async function syncPalettes(db: Db, client: WledClient, log: Logger, _ver
       }
       slot ??= nextNew();
     }
-    if (slot >= 129) {
+    if (slot >= maxCustomPalettes(version)) {
       log.warn(`no free custom palette slot for "${p.name}"`);
       continue;
     }

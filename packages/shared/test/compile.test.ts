@@ -7,6 +7,7 @@ import {
   defaultSegmentLook,
   diffAgainstDevice,
   masterBrightness,
+  maxCustomPalettes,
   parseFxData,
   resolveLookSegment,
   type Look,
@@ -16,7 +17,7 @@ import {
 } from '../src/index.ts';
 
 const fixture = (name: string) =>
-  JSON.parse(readFileSync(new URL(`../../mock-wled/fixtures/wled-16.0.1/${name}`, import.meta.url), 'utf8'));
+  JSON.parse(readFileSync(new URL(`../../mock-wled/fixtures/wled-16.1.0/${name}`, import.meta.url), 'utf8'));
 
 // Matches the owner's controller: lower roofline on LEDs 0..441, upper on 442..828.
 const rooflines: Roofline[] = [
@@ -54,7 +55,7 @@ const base = {
   brightness: 150,
   transition: 0.7,
   maxSegments: 32,
-  wledVersion: '16.0.1',
+  wledVersion: '16.1.0',
 };
 
 describe('compileState', () => {
@@ -159,6 +160,13 @@ describe('palette ids', () => {
     expect(customPaletteSlot(199, '16.0.1')).toBe(1);
     expect(customPaletteSlot(5, '16.0.1')).toBe(null);
   });
+  it('id 72 is a built-in (Fireworks) from 16.1 on', () => {
+    expect(customPaletteSlot(72, '16.0.1')).toBe(128);
+    expect(customPaletteSlot(72, '16.1.0')).toBe(null);
+    expect(customPaletteSlot(73, '16.1.0')).toBe(127);
+    expect(maxCustomPalettes('16.1.0')).toBe(fixture('info.json').cpalmax);
+    expect(fixture('pal.json')[72]).toBe('Fireworks');
+  });
   it('uses 255-based numbering on older firmware', () => {
     expect(customPaletteId(0, '0.15.0')).toBe(255);
   });
@@ -168,6 +176,16 @@ describe('palette ids', () => {
     // palette0.json starts with colour 6cace4 = [108,172,228]
     expect(page9.p[String(customPaletteId(0, '16.0.1'))][0]).toEqual([0, 108, 172, 228]);
     expect(p0[1]).toBe('6cace4');
+  });
+});
+
+describe('Meteor on WLED 16.1', () => {
+  const meteor = (o: object) => compileState({ ...base, segments: { upper: defaultSegmentLook({ fx: 76, ...o }), lower: warm } }).state.seg[1];
+  it('sends looks from before 16.1 the way WLED rewrites them: one meteor', () => {
+    expect(meteor({ c1: 128, c3: 16 })).toMatchObject({ fx: 76, c1: 0, c3: 1 });
+  });
+  it('keeps the number of meteors picked since', () => {
+    expect(meteor({ c1: 96, c3: 1 })).toMatchObject({ c1: 96, c3: 1 });
   });
 });
 
@@ -199,7 +217,7 @@ describe('diffAgainstDevice', () => {
     const segs = state.seg.filter((s) => 'fx' in s) as unknown as Array<Record<string, unknown>>;
     expect(diffAgainstDevice(state, { on: true, bri: state.bri, seg: [...segs, { id: 2 }] })[0]).toMatch(/3 segments/);
   });
-  it('compares against the real 16.0.1 state fixture shape', () => {
+  it('compares against the real 16.1.0 state fixture shape', () => {
     const dev = fixture('state.json');
     const { state } = compileState({ ...base, segments: { upper: chase, lower: warm } });
     const d = diffAgainstDevice(state, dev);
@@ -210,7 +228,7 @@ describe('diffAgainstDevice', () => {
 describe('parseFxData', () => {
   const effects = parseFxData(fixture('eff.json'), fixture('fxdata.json'));
   it('parses every effect', () => {
-    expect(effects).toHaveLength(220);
+    expect(effects).toHaveLength(223);
   });
   it('Solid uses color 1 and no palette or sliders', () => {
     expect(effects[0]).toMatchObject({ name: 'Solid', usesPalette: false, colors: ['Foreground', null, null] });

@@ -18,7 +18,7 @@ import { simulateFrame, type PreviewContext } from '../lib/preview.ts';
 import { BUILTINS, HOLIDAY_PALETTES, PRESETS } from './data.ts';
 import { lookHash, parseLookHash } from './url.ts';
 
-const WLED_VERSION = '16.0.1';
+const WLED_VERSION = '16.1.0';
 const REPO_URL = 'https://github.com/rschuetzler/roofline';
 
 // A sample house with two rooflines, like the one Roofline was built for.

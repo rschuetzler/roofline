@@ -79,6 +79,23 @@ describe('changes outside Roofline', () => {
   });
 });
 
+describe('a Meteor look saved before WLED 16.1', () => {
+  it('shows one meteor and is not mistaken for an outside change', async () => {
+    const look = t.db.listLooks().find((l) => l.id === 'warm-white')!;
+    const [id, base] = Object.entries(look.segments)[0];
+    t.db.saveLook({ ...look, segments: { [id]: { ...base, fx: 76, c1: 128, c3: 16 } } });
+    expect(t.db.listLooks().find((l) => l.id === 'warm-white')!.segments[id]).toMatchObject({ c1: 0, c3: 1 });
+    await t.api('POST', '/api/show', { target: { kind: 'look', id: 'warm-white' } });
+    expect(seg(0)).toMatchObject({ fx: 76, c1: 0, c3: 1 });
+    await sleep(1600); // past the own-write echo window
+    let pushed = false;
+    t.engine.client.once('state', () => (pushed = true));
+    t.mock!.externalChange({});
+    await until(() => pushed);
+    expect(t.engine.outside).toEqual({ changed: false, details: [] });
+  });
+});
+
 describe('controller reboot', () => {
   it('puts the look back when the controller restarts', async () => {
     await t.api('POST', '/api/show', { target: { kind: 'look', id: 'harvest' } });

@@ -1,7 +1,7 @@
 # Talking to WLED
 
 How Roofline reads from and writes to the controller, and what has been checked on a real one.
-WLED's API has changed between 0.14, 0.15 and 16.0, so when something here turns out different on
+WLED's API has changed between 0.14, 0.15 and 16.0 (not in 16.1, see below), so when something here turns out different on
 a real controller, update this page.
 
 ## Read
@@ -37,13 +37,16 @@ one-tap re-apply. It never fights the change in a loop.
 
 ## Verified on a real controller
 
-WLED 16.0.1 on a QuinLED Dig-Quad, 2026-11-28. Read-only checks, recorded as fixtures in
-`packages/mock-wled/fixtures/wled-16.0.1`; rerun with `node scripts/verify-wled.ts <host>`.
+WLED 16.1.0 on a QuinLED Dig-Quad, 2026-12-29 (first checked on 16.0.1, 2026-11-28). Read-only
+checks, recorded as fixtures in `packages/mock-wled/fixtures/wled-16.1.0`; rerun with
+`node scripts/verify-wled.ts <host>`. In the fixtures `state.json` and `nodes.json` are still the
+16.0.1 recordings (16.1 has the same fields), device ids and addresses are blanked, and only the
+first four custom palettes are kept.
 
 - 829 RGB LEDs on two outputs: 0..441 (442 LEDs, segment "Bottom") and 442..828 (387, "Top").
   `maxseg` 32.
 - Custom palettes: `paletteN.json` is palette id **200 − N** (palette0 = 200, palette3 = 197);
-  `cpalmax` 129. The owner already had palette0..3 in use by presets, so Roofline appends from the
+  `cpalmax` 128 (129 on 16.0; 16.1's Fireworks palette took id 72). The owner already had palette0..3 in use by presets, so Roofline appends from the
   first free slot and never overwrites slots it did not create. WLED stops loading at the first
   missing file, so slots stay contiguous.
 - Built-in "colors only" palettes: 2 `* Color 1`, 3 `* Colors 1&2`, 4 `* Color Gradient`,
@@ -58,6 +61,21 @@ WLED 16.0.1 on a QuinLED Dig-Quad, 2026-11-28. Read-only checks, recorded as fix
   (2 + 3 × 829 = 2489 bytes), about 13–15 fps. The same socket pushes the full state JSON on every
   change, which Roofline uses for change detection.
 - Realtime timeout (`if.live.timeout`) is 25 (2.5 s); scan frames are re-sent every second.
+
+## What 16.1 changed for Roofline
+
+- Effects 220 Analog Clock 2D (matrix only), 221 Morse Code and 222 Xmas Twinkle; built-in palette
+  72 Fireworks. Every other effect and palette keeps its id. Morse Code spells the segment's name,
+  which is the roofline's or section's name.
+- Meteor (76) has a "# of Meteors" slider (`c1`) and a "Slow" option (`o2`). It marks settings made
+  for it with `c3` = 1; on any other `c3` it sets `c1` = 0 and `c3` = 1 in the running segment,
+  which `/json/state` then reports. `upgradeSegmentLook` (`packages/shared/src/compile.ts`) does the
+  same to looks saved earlier, so they aren't reported as changed outside Roofline.
+- Uploads, settings and `cfg` writes from another website are refused (403). WLED goes by the
+  `Origin`, `Referer` and `Sec-Fetch-Site` headers and accepts requests with none of them, which is
+  what the server sends (Node's `fetch`). `/json/state` is not affected.
+- `rmcpal` takes a slot number, not `true` (WLED reads `true` as 1 and deletes `palette1.json`).
+  The same was already so in 16.0.1.
 
 ## Still to confirm on a real controller
 

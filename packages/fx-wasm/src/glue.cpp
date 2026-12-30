@@ -57,6 +57,9 @@ bool readObjectFromFile(const char *file, const char *key, JsonDocument *dest, c
   return true;
 }
 
+// The firmware draws usermod and clock overlays here before each frame; the preview has none.
+void handleOverlayDraw() {}
+
 SemaphoreHandle_t jsonBufferLockMutex = nullptr;  // util.cpp's JSON buffer lock uses this
 
 namespace UsermodManager {

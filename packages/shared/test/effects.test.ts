@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { EFFECT_COLOR_USE, colorSlotLabel, effectColorKind, effectUsesPalette, parseFxData, slotLabel, stripEffects, visibleColorSlots, type EffectMeta } from '../src/index.ts';
 
-const fixture = (f: string) => JSON.parse(readFileSync(new URL(`../../mock-wled/fixtures/wled-16.0.1/${f}`, import.meta.url), 'utf8'));
+const fixture = (f: string) => JSON.parse(readFileSync(new URL(`../../mock-wled/fixtures/wled-16.1.0/${f}`, import.meta.url), 'utf8'));
 const effects = parseFxData(fixture('eff.json'), fixture('fxdata.json'));
 const byName = (n: string): EffectMeta => {
   const e = effects.find((x) => x.name === n);
@@ -36,7 +36,7 @@ describe('effect color kinds (from the controller fixture)', () => {
   });
   it('covers every strip effect', () => {
     const strip = stripEffects(effects);
-    expect(strip.length).toBe(164);
+    expect(strip.length).toBe(166);
     expect(new Set(strip.map(effectColorKind)).size).toBe(4);
   });
 });
@@ -59,7 +59,7 @@ describe('visible color slots', () => {
     expect(visibleColorSlots(byName('Colorwaves'), false)).toEqual([0, 1, 2]);
   });
   it('falls back to the metadata for effects that were not measured', () => {
-    const fake: EffectMeta = { ...byName('Chase'), name: 'Not in 16.0.1' };
+    const fake: EffectMeta = { ...byName('Chase'), name: 'Not in 16.1.0' };
     expect(visibleColorSlots(fake, true)).toEqual([1, 2]);
     expect(effectColorKind(fake)).toBe('palette-colors');
   });

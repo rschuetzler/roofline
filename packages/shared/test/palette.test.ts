@@ -4,7 +4,7 @@ import { bandedStops, fromWledPaletteFile, paletteCss, samplePalette, toWledPale
 
 describe('palette files', () => {
   it('round-trips the real controller palette format', () => {
-    const raw = JSON.parse(readFileSync(new URL('../../mock-wled/fixtures/wled-16.0.1/palette1.json', import.meta.url), 'utf8'));
+    const raw = JSON.parse(readFileSync(new URL('../../mock-wled/fixtures/wled-16.1.0/palette1.json', import.meta.url), 'utf8'));
     const stops = fromWledPaletteFile(raw);
     expect(stops[0]).toEqual({ pos: 0, color: [0xf0, 0x28, 0x36] });
     expect(toWledPaletteFile({ stops })).toEqual(raw);

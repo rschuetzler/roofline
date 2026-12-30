@@ -3,7 +3,7 @@
 // src: c = just my colors, p<n> = named palette n, b<id> = WLED palette id. Older links used
 // pal=<WLED palette id> and left the sliders out (then the effect's defaults apply).
 
-import { defaultSegmentLook, fromHex, toHex, type RGB, type SegmentLook } from '@roofline/shared';
+import { defaultSegmentLook, fromHex, toHex, upgradeSegmentLook, type RGB, type SegmentLook } from '@roofline/shared';
 import { BUILTINS, HOLIDAY_PALETTES, PRESETS } from './data.ts';
 
 const SLIDER_KEYS = ['sx', 'ix', 'c1', 'c2', 'c3'] as const;
@@ -60,7 +60,7 @@ export function parseLookHash(hash: string): { seg: SegmentLook; hasSliders: boo
   seg.grp = int(p.get('grp'), 1, 255) ?? seg.grp;
   seg.spc = int(p.get('spc'), 0, 255) ?? seg.spc;
   seg.of = int(p.get('of'), 0, 9999) ?? seg.of;
-  return { seg, hasSliders };
+  return { seg: upgradeSegmentLook(seg), hasSliders };
 }
 
 export function lookHash(seg: SegmentLook): string {

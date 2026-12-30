@@ -2,8 +2,8 @@
 
 # WLED's effect code compiled to WebAssembly for in-browser previews (packages/fx-wasm).
 FROM emscripten/emsdk@sha256:73aece2e0ab748487945ad117b79fc4d277e9f656e54fc800a9b1a0a6562715b AS fx
-# The WLED submodule's commit (v16.0.1). CI checks that it matches `git submodule status`.
-ARG WLED_COMMIT=29b389df1c1aaec6ff53aea742d17063b985906c
+# The WLED submodule's commit (v16.1.0). CI checks that it matches `git submodule status`.
+ARG WLED_COMMIT=3104d5cc867b157d5836928af32085ca66786e32
 WORKDIR /src
 COPY packages/fx-wasm packages/fx-wasm
 # Clones without submodules (Portainer's, for one) leave packages/fx-wasm/wled empty: fetch it.
