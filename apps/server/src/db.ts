@@ -2,6 +2,7 @@
 
 import Database from 'better-sqlite3';
 import { randomUUID } from 'node:crypto';
+import { upgradeSegmentLook } from '@roofline/shared';
 import type {
   Controller,
   Look,
@@ -65,10 +66,10 @@ export const DEFAULT_RUNTIME: Runtime = {
   powerOverride: null,
 };
 
-/** Looks saved before grouping existed have no grp/spc/of: they were sent as 1, 0, 0. */
-function withGeometry(segs: Record<string, SegmentLook>): Record<string, SegmentLook> {
+/** Fill in what older looks lack: no grp/spc/of before grouping existed (sent as 1, 0, 0), and Meteor before WLED 16.1. */
+function upgradeSegments(segs: Record<string, SegmentLook>): Record<string, SegmentLook> {
   const out: Record<string, SegmentLook> = {};
-  for (const [k, v] of Object.entries(segs)) out[k] = { ...v, grp: v.grp ?? 1, spc: v.spc ?? 0, of: v.of ?? 0 };
+  for (const [k, v] of Object.entries(segs)) out[k] = upgradeSegmentLook({ ...v, grp: v.grp ?? 1, spc: v.spc ?? 0, of: v.of ?? 0 });
   return out;
 }
 
@@ -204,9 +205,9 @@ export function openDb(path: string) {
       return (db.prepare('SELECT * FROM look ORDER BY ord, name').all() as Array<Record<string, unknown>>).map((r) => ({
         id: String(r.id),
         name: String(r.name),
-        segments: withGeometry(JSON.parse(String(r.segments))),
+        segments: upgradeSegments(JSON.parse(String(r.segments))),
         sameAs: JSON.parse(String(r.same_as)),
-        sections: withGeometry(JSON.parse(String(r.sections ?? '{}'))),
+        sections: upgradeSegments(JSON.parse(String(r.sections ?? '{}'))),
       }));
     },
     saveLook(l: Look) {

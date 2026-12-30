@@ -6,7 +6,7 @@
 //
 // Write tests: apply a compiled look with on:false and read it back (do effect defaults leak
 // in? are extra segments removed?), and upload a temporary custom palette to the next free
-// slot, check it is live without a reboot, then remove it again with {"rmcpal":true}.
+// slot, check it is live without a reboot, then remove it again with {"rmcpal":slot}.
 
 import {
   compileState,
@@ -120,7 +120,8 @@ if (write) {
     await sleep(800);
     const info2 = await get<WledInfo>('/json/info');
     check(info2.cpalcount === slots.length + 1, `uploaded palette${slot}.json is loaded without a reboot (cpalcount ${info.cpalcount} -> ${info2.cpalcount})`);
-    await post('/json/state', { rmcpal: true });
+    // rmcpal is the slot number; `true` would be read as 1 and delete palette1.json.
+    await post('/json/state', { rmcpal: slot });
     await sleep(800);
     const info3 = await get<WledInfo>('/json/info');
     const files3 = await get<Array<{ name: string }>>('/edit?list=/');

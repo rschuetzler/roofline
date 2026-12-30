@@ -18,7 +18,7 @@ pnpm build:fx     # WLED's effects -> WebAssembly (packages/fx-wasm)
 pnpm dev          # server + mock controller + web app at http://localhost:5173
 ```
 
-No hardware is needed: `packages/mock-wled` behaves like a WLED 16.0.1 controller, including
+No hardware is needed: `packages/mock-wled` behaves like a WLED 16.1.0 controller, including
 the live LED stream, palette uploads, DDP realtime frames and a simulated camera for the scan.
 
 ## Before you open a pull request

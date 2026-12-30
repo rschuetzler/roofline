@@ -261,7 +261,7 @@ match the app. `homeassistant/` has an example dashboard card and automations.
 
 WLED is EUPL-1.2 and so is Roofline, so compiling WLED's effect code into a module shipped with the
 app is permitted, with source available. `packages/fx-wasm` pins WLED as a submodule at the release
-the controller runs (16.0.1); rebuild when the firmware is updated, so preview and roof match.
+the controller runs (16.1.0); rebuild when the firmware is updated, so preview and roof match.
 
 - WLED is compiled unmodified. WLED's real `wled.h` is used; missing platform headers are tiny stubs
   in `shim/`, and `shim/preinclude.h` (force-included) skips networking-only headers by

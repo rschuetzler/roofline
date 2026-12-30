@@ -4,7 +4,7 @@ import { compileState, defaultSegmentLook, type Roofline } from '@roofline/share
 import { createFxEngine } from '../src/index.ts';
 
 const built = existsSync(new URL('../dist/wled-fx.wasm', import.meta.url));
-const fixture = (n: string) => JSON.parse(readFileSync(new URL(`../../mock-wled/fixtures/wled-16.0.1/${n}`, import.meta.url), 'utf8'));
+const fixture = (n: string) => JSON.parse(readFileSync(new URL(`../../mock-wled/fixtures/wled-16.1.0/${n}`, import.meta.url), 'utf8'));
 
 describe.skipIf(!built)('WLED effects in WebAssembly', () => {
   it('is the same firmware as the controller: effect names and metadata match /json/eff and /json/fxdata', async () => {
@@ -33,7 +33,7 @@ describe.skipIf(!built)('WLED effects in WebAssembly', () => {
       brightness: 255,
       transition: 0,
       maxSegments: 4,
-      wledVersion: '16.0.1',
+      wledVersion: '16.1.0',
     });
     fx.setState(state);
     let f = fx.tick(1000);
@@ -46,7 +46,7 @@ describe.skipIf(!built)('WLED effects in WebAssembly', () => {
     const fx = await createFxEngine(9);
     const rooflines: Roofline[] = [{ id: 'a', name: 'A', start: 0, count: 9, order: 0 }];
     const red = defaultSegmentLook({ colors: [[255, 0, 0], [0, 0, 0], [0, 0, 0]], grp: 2, spc: 1, of: 1 });
-    const { state } = compileState({ rooflines, segments: { a: red }, palettes: [], power: true, brightness: 255, transition: 0, maxSegments: 4, wledVersion: '16.0.1' });
+    const { state } = compileState({ rooflines, segments: { a: red }, palettes: [], power: true, brightness: 255, transition: 0, maxSegments: 4, wledVersion: '16.1.0' });
     fx.setState(state);
     let f = fx.tick(1000);
     for (let t = 1000; t < 1300; t += 25) f = fx.tick(t);

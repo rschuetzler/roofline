@@ -1,5 +1,5 @@
-// Shapes of the WLED JSON API that Roofline reads and writes. Verified against WLED 16.0.1
-// (see packages/mock-wled/fixtures/wled-16.0.1). Only the fields Roofline uses are typed.
+// Shapes of the WLED JSON API that Roofline reads and writes. Verified against WLED 16.1.0
+// (see packages/mock-wled/fixtures/wled-16.1.0). Only the fields Roofline uses are typed.
 
 import type { RGB } from './types.ts';
 
@@ -117,7 +117,7 @@ export const PAL_COLOR_1 = 2;
 
 /**
  * Palette id of a custom palette stored in `palette{slot}.json`.
- * WLED 16.0 numbers custom palettes counting down from 200 (verified on 16.0.1:
+ * WLED 16.0 numbers custom palettes counting down from 200 (verified on 16.0.1 and 16.1.0:
  * palette0.json -> 200, palette3.json -> 197). Older releases counted down from 255.
  */
 export function customPaletteId(slot: number, wledVersion: string | null): number {
@@ -130,7 +130,13 @@ export function customPaletteSlot(pal: number, wledVersion: string | null): numb
   const major = parseMajor(wledVersion);
   const base = major !== null && major < 16 ? 255 : 200;
   const slot = base - pal;
-  return slot >= 0 && slot < 129 ? slot : null;
+  return slot >= 0 && slot < maxCustomPalettes(wledVersion) ? slot : null;
+}
+
+/** How many custom palettes WLED loads (info.cpalmax). 16.1's Fireworks palette took id 72, the last slot's id. */
+export function maxCustomPalettes(wledVersion: string | null): number {
+  const m = /^(\d+)\.(\d+)/.exec(wledVersion ?? '');
+  return m && (Number(m[1]) < 16 || (Number(m[1]) === 16 && Number(m[2]) === 0)) ? 129 : 128;
 }
 
 function parseMajor(v: string | null): number | null {

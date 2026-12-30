@@ -17,7 +17,7 @@ import type { FxEngine } from '@roofline/fx-wasm';
 
 const STRIP = 4096;
 export const MAX_SEGMENTS = 32;
-const FX_VERSION = '16.0.1';
+const FX_VERSION = '16.1.0';
 
 interface Slot {
   id: number;

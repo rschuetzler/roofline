@@ -1,6 +1,6 @@
 // A fake WLED controller: enough of the JSON API, the /ws live stream, custom palette uploads
 // and a DDP listener to develop every Roofline screen without hardware. Starts from responses
-// recorded on a real WLED 16.0.1 controller.
+// recorded on a real WLED 16.1.0 controller.
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { createSocket, type Socket } from 'node:dgram';
@@ -18,7 +18,7 @@ import {
 } from '@roofline/shared';
 import type { FxEngine } from '@roofline/fx-wasm';
 
-const FIX = new URL('../fixtures/wled-16.0.1/', import.meta.url);
+const FIX = new URL('../fixtures/wled-16.1.0/', import.meta.url);
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(name, FIX), 'utf8'));
 
 export interface MockOptions {
@@ -95,7 +95,7 @@ export async function startMockWled(opts: MockOptions = {}): Promise<MockWled> {
 
   function customPalettes(): Array<{ id: number; stops: PaletteStop[] }> {
     const out: Array<{ id: number; stops: PaletteStop[] }> = [];
-    for (let i = 0; i < 129; i++) {
+    for (let i = 0; i < info.cpalmax; i++) {
       const f = files.get(`/palette${i}.json`);
       if (!f) break; // WLED stops at the first missing file
       try {
@@ -246,14 +246,14 @@ export async function startMockWled(opts: MockOptions = {}): Promise<MockWled> {
             if (a && b !== undefined) s[a] = Number(b);
           }
         }
+        // WLED 16.1's Meteor resets settings made before it had a "# of Meteors" slider.
+        if (s.fx === 76 && s.c3 !== 1) Object.assign(s, { c1: 0, c3: 1 });
         delete s.fxdef;
       }
     });
     state.seg.sort((a, b) => a.id - b.id);
-    if (body.rmcpal === true) {
-      const n = customPalettes().length;
-      if (n > 0) files.delete(`/palette${n - 1}.json`);
-    }
+    // Like WLED: the value is the slot to remove, and `true` reads as 1.
+    if (body.rmcpal !== undefined) files.delete(`/palette${Number(body.rmcpal)}.json`);
   }
 
   function broadcastState() {

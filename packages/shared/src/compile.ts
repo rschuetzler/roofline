@@ -90,6 +90,19 @@ export function resolveLookSegment(look: Look, rooflineId: string, rooflines: Ro
   return any ?? defaultSegmentLook();
 }
 
+/** WLED effect id of Meteor. */
+const FX_METEOR = 76;
+
+/**
+ * WLED 16.1 gave Meteor a "# of Meteors" slider (c1) and marks settings made for it with c3 = 1.
+ * On anything else it sets c1 = 0 (one meteor) and c3 = 1 in the running segment, which would look
+ * like a change made outside Roofline. Do the same to looks saved before 16.1; older firmware
+ * ignores both values.
+ */
+export function upgradeSegmentLook(look: SegmentLook): SegmentLook {
+  return look.fx === FX_METEOR && look.c3 !== 1 ? { ...look, c1: 0, c3: 1 } : look;
+}
+
 export interface CompileInput {
   rooflines: Roofline[];
   /** rooflineId -> what it shows. Missing or null means that roofline is dark. */
@@ -177,7 +190,7 @@ export function compileState(input: CompileInput): CompileResult {
   }
 
   pieces.forEach((piece, id) => {
-    const look = piece.look;
+    const look = upgradeSegmentLook(piece.look);
     const r = { name: piece.owner };
     let pal = PAL_COLORS_ONLY;
     let colors = look.colors;

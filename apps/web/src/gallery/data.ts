@@ -2,8 +2,8 @@
 // pinned firmware's fixtures), a few named palettes, and color ideas.
 
 import { bandedStops, type BuiltinPalette, type Palette, type RGB } from '@roofline/shared';
-import palNames from '../../../../packages/mock-wled/fixtures/wled-16.0.1/pal.json';
-import palColors from '../../../../packages/mock-wled/fixtures/wled-16.0.1/palx-all.json';
+import palNames from '../../../../packages/mock-wled/fixtures/wled-16.1.0/pal.json';
+import palColors from '../../../../packages/mock-wled/fixtures/wled-16.1.0/palx-all.json';
 
 export const PRESETS: Array<{ name: string; colors: [RGB, RGB, RGB] }> = [
   { name: 'Candy cane', colors: [[255, 30, 20], [255, 255, 255], [0, 0, 0]] },

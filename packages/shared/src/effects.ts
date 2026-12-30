@@ -88,5 +88,5 @@ export function stripEffects(effects: EffectMeta[]): EffectMeta[] {
 export const EFFECT_GROUPS: Record<'Calm' | 'Moving' | 'Sparkly', number[]> = {
   Calm: [0, 2, 12, 65, 63, 67, 110, 83, 84, 88],
   Moving: [3, 13, 15, 28, 37, 52, 54, 76, 41, 10, 92, 64, 9, 78],
-  Sparkly: [17, 20, 21, 49, 51, 74, 80, 81, 87, 106, 42, 18, 143],
+  Sparkly: [17, 20, 21, 49, 51, 74, 80, 81, 87, 106, 42, 18, 143, 222],
 };
